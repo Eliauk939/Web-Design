@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>优品商城 - 登录注册</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="header">
+        学号：24215220216 | 姓名：祝雨乐
+    </div>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">优品商城</a>
+        
+        <div class="search-box">
+            <input type="text" placeholder="搜索商品...">
+            <button>🔍</button>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">首页</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+
+        <div class="cart-icon" onclick="window.location.href='cart.html'">
+            <span id="cartCount">0</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 1.99-1.61L23 6H6"></path>
+            </svg>
+        </div>
+    </nav>
+
+    <div id="loginContainer" class="login-container">
+        <h2>登录</h2>
+        
+        <div class="form-group">
+            <label for="loginUsername">用户名/手机号</label>
+            <input type="text" id="loginUsername" placeholder="请输入用户名或手机号">
+            <div class="error-message" id="loginUsernameError"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="loginPassword">密码</label>
+            <input type="password" id="loginPassword" placeholder="请输入密码">
+            <div class="error-message" id="loginPasswordError"></div>
+        </div>
+
+        <button class="btn" onclick="handleLogin()">登录</button>
+        
+        <p>还没有账号？<a href="#" onclick="showRegister()">立即注册</a></p>
+    </div>
+
+    <div id="registerContainer" class="register-container" style="display: none;">
+        <h2>注册</h2>
+        
+        <div class="form-group">
+            <label for="regUsername">用户名</label>
+            <input type="text" id="regUsername" placeholder="请输入用户名">
+            <div class="error-message" id="regUsernameError"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="regPhone">手机号</label>
+            <input type="text" id="regPhone" placeholder="请输入手机号">
+            <div class="error-message" id="regPhoneError"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="regPassword">密码</label>
+            <input type="password" id="regPassword" placeholder="请输入密码">
+            <div class="error-message" id="regPasswordError"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="regConfirmPassword">确认密码</label>
+            <input type="password" id="regConfirmPassword" placeholder="请再次输入密码">
+            <div class="error-message" id="regConfirmPasswordError"></div>
+        </div>
+
+        <button class="btn" onclick="handleRegister()">注册</button>
+        
+        <p>已有账号？<a href="#" onclick="showLogin()">立即登录</a></p>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 优品商城 版权所有</p>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        function showRegister() {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('registerContainer').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('registerContainer').style.display = 'none';
+            document.getElementById('loginContainer').style.display = 'block';
+        }
+
+        function validatePhone(phone) {
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            return phoneRegex.test(phone);
+        }
+
+        function validateUsername(username) {
+            return username.length >= 3 && username.length <= 20;
+        }
+
+        function validatePassword(password) {
+            return password.length >= 6 && password.length <= 20;
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            let isValid = true;
+
+            document.getElementById('loginUsernameError').textContent = '';
+            document.getElementById('loginPasswordError').textContent = '';
+
+            if (!username) {
+                document.getElementById('loginUsernameError').textContent = '请输入用户名或手机号';
+                isValid = false;
+            }
+
+            if (!password) {
+                document.getElementById('loginPasswordError').textContent = '请输入密码';
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            const user = loginUser(username, password);
+
+            if (user) {
+                setCurrentUser(user);
+                alert('登录成功！');
+                window.location.href = 'index.html';
+            } else {
+                document.getElementById('loginPasswordError').textContent = '用户名或密码错误';
+            }
+        }
+
+        function handleRegister() {
+            const username = document.getElementById('regUsername').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            let isValid = true;
+
+            document.getElementById('regUsernameError').textContent = '';
+            document.getElementById('regPhoneError').textContent = '';
+            document.getElementById('regPasswordError').textContent = '';
+            document.getElementById('regConfirmPasswordError').textContent = '';
+
+            if (!username) {
+                document.getElementById('regUsernameError').textContent = '请输入用户名';
+                isValid = false;
+            } else if (!validateUsername(username)) {
+                document.getElementById('regUsernameError').textContent = '用户名长度需在3-20个字符之间';
+                isValid = false;
+            }
+
+            if (!phone) {
+                document.getElementById('regPhoneError').textContent = '请输入手机号';
+                isValid = false;
+            } else if (!validatePhone(phone)) {
+                document.getElementById('regPhoneError').textContent = '请输入有效的手机号';
+                isValid = false;
+            }
+
+            if (!password) {
+                document.getElementById('regPasswordError').textContent = '请输入密码';
+                isValid = false;
+            } else if (!validatePassword(password)) {
+                document.getElementById('regPasswordError').textContent = '密码长度需在6-20个字符之间';
+                isValid = false;
+            }
+
+            if (!confirmPassword) {
+                document.getElementById('regConfirmPasswordError').textContent = '请确认密码';
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                document.getElementById('regConfirmPasswordError').textContent = '两次输入的密码不一致';
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            const existingUsers = getUsers();
+            const userExists = existingUsers.some(u => u.username === username || u.phone === phone);
+
+            if (userExists) {
+                document.getElementById('regUsernameError').textContent = '该用户名或手机号已被注册';
+                return;
+            }
+
+            const newUser = {
+                username,
+                phone,
+                password
+            };
+
+            registerUser(newUser);
+            alert('注册成功！请登录');
+            showLogin();
+        }
+
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = getCartCount();
+        }
+
+        updateCartCount();
+    </script>
+</body>
+</html>

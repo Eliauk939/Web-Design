@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>优品商城 - 确认订单</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="header">
+        学号：24215220216 | 姓名：祝雨乐
+    </div>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">优品商城</a>
+        
+        <div class="search-box">
+            <input type="text" placeholder="搜索商品...">
+            <button>🔍</button>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">首页</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+
+        <div class="cart-icon" onclick="window.location.href='cart.html'">
+            <span id="cartCount">0</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 1.99-1.61L23 6H6"></path>
+            </svg>
+        </div>
+    </nav>
+
+    <div class="order-container">
+        <h2>确认订单</h2>
+        
+        <div class="address-section">
+            <h3>收货地址</h3>
+            <div class="address-info" id="addressInfo">
+            </div>
+            <span class="edit-address" onclick="showAddressModal()">修改地址</span>
+        </div>
+
+        <div class="products-section">
+            <h3>商品清单</h3>
+            <div id="orderProducts">
+            </div>
+        </div>
+
+        <div class="payment-section">
+            <h3>支付方式</h3>
+            <div class="payment-options">
+                <label>
+                    <input type="radio" name="payment" value="wechat" checked>
+                    <span>微信支付</span>
+                </label>
+                <label>
+                    <input type="radio" name="payment" value="alipay">
+                    <span>支付宝</span>
+                </label>
+                <label>
+                    <input type="radio" name="payment" value="card">
+                    <span>银行卡</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <h3>订单汇总</h3>
+            <div class="summary-row">
+                <span>商品金额</span>
+                <span>¥<span id="subtotal">0</span></span>
+            </div>
+            <div class="summary-row">
+                <span>运费</span>
+                <span>¥0</span>
+            </div>
+            <div class="summary-row total">
+                <span>实付金额</span>
+                <span>¥<span id="total">0</span></span>
+            </div>
+        </div>
+
+        <button class="submit-order-btn" onclick="submitOrder()">提交订单</button>
+    </div>
+
+    <div id="addressModal" class="address-modal">
+        <div class="modal-content">
+            <h3>修改收货地址</h3>
+            <div class="form-group">
+                <label for="addressName">收货人</label>
+                <input type="text" id="addressName">
+            </div>
+            <div class="form-group">
+                <label for="addressPhone">手机号</label>
+                <input type="text" id="addressPhone">
+            </div>
+            <div class="form-group">
+                <label for="addressProvince">省份</label>
+                <input type="text" id="addressProvince">
+            </div>
+            <div class="form-group">
+                <label for="addressCity">城市</label>
+                <input type="text" id="addressCity">
+            </div>
+            <div class="form-group">
+                <label for="addressDistrict">区县</label>
+                <input type="text" id="addressDistrict">
+            </div>
+            <div class="form-group">
+                <label for="addressDetail">详细地址</label>
+                <textarea id="addressDetail" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="save-btn" onclick="saveAddressInfo()">保存</button>
+                <button class="cancel-btn" onclick="hideAddressModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2026 优品商城 版权所有</p>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        function renderAddress() {
+            const address = getAddress();
+            document.getElementById('addressInfo').innerHTML = `
+                <p><strong>${address.name}</strong> ${address.phone}</p>
+                <p>${address.province} ${address.city} ${address.district} ${address.detail}</p>
+            `;
+        }
+
+        function renderProducts() {
+            const cart = getCart();
+            const container = document.getElementById('orderProducts');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<p>购物车是空的</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            cart.forEach(item => {
+                const productDiv = document.createElement('div');
+                productDiv.className = 'order-product';
+                productDiv.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="product-details">
+                        <h4>${item.name}</h4>
+                        <div class="price">¥${item.price}</div>
+                        <div>数量: ${item.quantity}</div>
+                    </div>
+                    <div>¥${item.price * item.quantity}</div>
+                `;
+                container.appendChild(productDiv);
+            });
+            
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const total = getCartTotal();
+            document.getElementById('subtotal').textContent = total;
+            document.getElementById('total').textContent = total;
+        }
+
+        function showAddressModal() {
+            const address = getAddress();
+            document.getElementById('addressName').value = address.name;
+            document.getElementById('addressPhone').value = address.phone;
+            document.getElementById('addressProvince').value = address.province;
+            document.getElementById('addressCity').value = address.city;
+            document.getElementById('addressDistrict').value = address.district;
+            document.getElementById('addressDetail').value = address.detail;
+            document.getElementById('addressModal').classList.add('active');
+        }
+
+        function hideAddressModal() {
+            document.getElementById('addressModal').classList.remove('active');
+        }
+
+        function saveAddressInfo() {
+            const address = {
+                name: document.getElementById('addressName').value,
+                phone: document.getElementById('addressPhone').value,
+                province: document.getElementById('addressProvince').value,
+                city: document.getElementById('addressCity').value,
+                district: document.getElementById('addressDistrict').value,
+                detail: document.getElementById('addressDetail').value
+            };
+            saveAddress(address);
+            renderAddress();
+            hideAddressModal();
+        }
+
+        function submitOrder() {
+            const cart = getCart();
+            if (cart.length === 0) {
+                alert('购物车是空的');
+                return;
+            }
+            
+            const address = getAddress();
+            const payment = document.querySelector('input[name="payment"]:checked').value;
+            const total = getCartTotal();
+            
+            const order = {
+                address,
+                products: cart,
+                payment,
+                total,
+                status: '待支付'
+            };
+            
+            const createdOrder = createOrder(order);
+            clearCart();
+            
+            localStorage.setItem('lastOrder', JSON.stringify(createdOrder));
+            window.location.href = 'checkout.html';
+        }
+
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = getCartCount();
+        }
+
+        renderAddress();
+        renderProducts();
+        updateCartCount();
+    </script>
+</body>
+</html>
